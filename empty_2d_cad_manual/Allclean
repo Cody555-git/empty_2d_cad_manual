@@ -1,0 +1,16 @@
+#!/bin/sh
+cd ${0%/*} || exit 1    # Run from this directory
+
+# Source tutorial run functions
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+
+# Remove generated mesh, feature files, time directories, and logs
+rm -rf constant/polyMesh
+rm -rf constant/extendedFeatureEdgeMesh
+rm -f  constant/triSurface/*.eMesh
+rm -f  constant/triSurface/*.obj
+rm -rf [1-9]* 0.*
+git checkout 0/ >/dev/null 2>&1 || true
+rm -f  log.*
+
+#------------------------------------------------------------------------------

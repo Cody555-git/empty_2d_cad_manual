@@ -1,0 +1,30 @@
+#!/bin/sh
+cd ${0%/*} || exit 1    # Run from this directory
+
+# Source tutorial run functions
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+
+# Step 1: Extract surface features from STL
+runApplication surfaceFeatures
+
+# Step 2: Generate background block mesh
+#         (front/back use symmetry type for snappyHexMesh compatibility)
+runApplication blockMesh
+
+# Step 3: Snap mesh to STL geometry (castellatedMesh + snap)
+runApplication snappyHexMesh -overwrite
+
+# Step 4: Convert front/back symmetry patches to empty for 2D simulation
+runApplication changeDictionary
+
+# Step 5: Select inlet/outlet faces from blockMesh remnants, rename patches
+runApplication topoSet
+runApplication createPatch -overwrite
+
+# Step 6: Extrude mesh to exactly 1-cell thick for correct 2D behavior
+runApplication extrudeMesh
+
+# Step 7: Run the CFD solver
+runApplication $(getApplication)
+
+#------------------------------------------------------------------------------
